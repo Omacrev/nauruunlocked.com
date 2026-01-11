@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Nauru Unlocked</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --admin-primary: #1E6B8C;
+            --admin-primary-dark: #155a75;
+            --admin-sidebar: #1a1f2e;
+            --admin-border: #e2e8f0;
+            --admin-text: #334155;
+            --admin-text-light: #64748b;
+            --admin-success: #10b981;
+            --admin-error: #ef4444;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, var(--admin-primary) 0%, var(--admin-sidebar) 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .login-card { background: white; border-radius: 16px; padding: 48px; width: 100%; max-width: 420px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
+        .login-header { text-align: center; margin-bottom: 32px; }
+        .login-header h1 { font-size: 1.75rem; color: var(--admin-primary); margin-bottom: 4px; }
+        .login-header p { color: var(--admin-text-light); font-size: 0.9rem; }
+        .form-group { margin-bottom: 20px; position: relative; }
+        .form-group label { display: block; font-weight: 500; margin-bottom: 8px; color: var(--admin-text); font-size: 0.9rem; }
+        .form-group input { width: 100%; padding: 12px 16px 12px 44px; border: 2px solid var(--admin-border); border-radius: 8px; font-size: 1rem; transition: all 0.2s; }
+        .form-group input:focus { outline: none; border-color: var(--admin-primary); box-shadow: 0 0 0 3px rgba(30, 107, 140, 0.1); }
+        .input-icon { position: absolute; left: 14px; top: 42px; color: var(--admin-text-light); }
+        .toggle-password { position: absolute; right: 12px; top: 38px; background: none; border: none; cursor: pointer; color: var(--admin-text-light); padding: 4px; }
+        .login-btn { width: 100%; padding: 14px; background: var(--admin-primary); color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+        .login-btn:hover { background: var(--admin-primary-dark); }
+        .login-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+        .login-footer { text-align: center; margin-top: 24px; font-size: 0.85rem; color: var(--admin-text-light); }
+        .notification { position: fixed; top: 20px; right: 20px; padding: 16px 24px; border-radius: 8px; display: flex; align-items: center; gap: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); transform: translateX(120%); transition: transform 0.3s ease; z-index: 10000; }
+        .notification.show { transform: translateX(0); }
+        .notification-error { background: var(--admin-error); color: white; }
+        .notification-success { background: var(--admin-success); color: white; }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="login-header">
+            <h1>Nauru Unlocked</h1>
+            <p>Admin Dashboard</p>
+        </div>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" required placeholder="admin@nauruunlocked.com">
+                <i class="fas fa-envelope input-icon"></i>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required placeholder="Enter your password">
+                <i class="fas fa-lock input-icon"></i>
+                <button type="button" class="toggle-password" onclick="togglePassword()">
+                    <i class="fas fa-eye" id="toggleIcon"></i>
+                </button>
+            </div>
+            <button type="submit" class="login-btn">
+                <span class="btn-text">Sign In</span>
+                <span class="btn-loading" style="display: none;"><i class="fas fa-spinner fa-spin"></i> Signing in...</span>
+            </button>
+        </form>
+        <div class="login-footer">
+            <p>Admin credentials required for access</p>
+        </div>
+    </div>
+    <script>
+        const ADMIN_EMAIL = 'admin@nauruunlocked.com';
+        const ADMIN_PASSWORD = 'admin123';
+        function togglePassword() {
+            const p = document.getElementById('password');
+            const i = document.getElementById('toggleIcon');
+            if (p.type === 'password') { p.type = 'text'; i.className = 'fas fa-eye-slash'; } 
+            else { p.type = 'password'; i.className = 'fas fa-eye'; }
+        }
+        function showNotification(message, type = 'error') {
+            const n = document.createElement('div');
+            n.className = `notification notification-${type}`;
+            n.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i><span>${message}</span>`;
+            document.body.appendChild(n);
+            setTimeout(() => n.classList.add('show'), 100);
+            setTimeout(() => { n.classList.remove('show'); setTimeout(() => n.remove(), 300); }, 4000);
+        }
+        function setLoading(isLoading) {
+            const btn = document.querySelector('.login-btn');
+            const btnText = document.querySelector('.btn-text');
+            const btnLoading = document.querySelector('.btn-loading');
+            btn.disabled = isLoading;
+            btnText.style.display = isLoading ? 'none' : 'inline';
+            btnLoading.style.display = isLoading ? 'inline' : 'none';
+        }
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            if (!email || !password) { showNotification('Please fill in all fields'); return; }
+            setLoading(true);
+            await new Promise(r => setTimeout(r, 800));
+            if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
+                const userData = { id: 'admin-1', email: email, first_name: 'Admin', last_name: 'User', role: 'admin' };
+                localStorage.setItem('admin_user', JSON.stringify(userData));
+                localStorage.setItem('admin_token', btoa(`${email}:${Date.now()}`));
+                showNotification('Login successful! Redirecting...', 'success');
+                setTimeout(() => { window.location.href = 'admin-dashboard.html'; }, 1000);
+            } else {
+                showNotification('Invalid email or password. Please try again.');
+                setLoading(false);
+            }
+        });
+        window.addEventListener('load', function() {
+            if (localStorage.getItem('admin_user')) { window.location.href = 'admin-dashboard.html'; }
+        });
+    </script>
+</body>
+</html>
